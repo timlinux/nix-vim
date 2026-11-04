@@ -5,6 +5,28 @@
       enable = true;
       useVendoredKeybindings = true;
       setupOpts = {
+        # Make the opening-bracket variants ( { [ behave like their
+        # closing-bracket counterparts ) } ] : no inner padding spaces.
+        surrounds = {
+          "(" = {
+            add = [
+              "("
+              ")"
+            ];
+          };
+          "{" = {
+            add = [
+              "{"
+              "}"
+            ];
+          };
+          "[" = {
+            add = [
+              "["
+              "]"
+            ];
+          };
+        };
         keymaps = {
           change = "gzr";
           change_line = "gZR";
