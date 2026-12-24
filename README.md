@@ -100,15 +100,33 @@ sudo systemctl enable --now nix-daemon
 
 **NixOS:**
 
-```nix
-# In your configuration.nix or home.nix
-{
-  inputs.timvim.url = "github:timlinux/timvim";
+To install timvim from your own NixOS flake, add it as an input and include its
+default package in `environment.systemPackages`. For example:
 
-  # Add to environment.systemPackages or home.packages
-  environment.systemPackages = [ inputs.timvim.packages.${pkgs.system}.default ];
+```nix
+# flake.nix
+{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.timvim.url = "github:timlinux/nix-vim";
+
+  outputs = { nixpkgs, timvim, ... }: {
+    nixosConfigurations.your-hostname = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux"; # or aarch64-linux
+      modules = [
+        ./configuration.nix
+        ({ pkgs, ... }: {
+          environment.systemPackages = [ timvim.packages.${pkgs.system}.default ];
+        })
+      ];
+    };
+  };
 }
 ```
+
+Adapt the hostname and configuration path to your system, then run
+`sudo nixos-rebuild switch --flake .#your-hostname` from the flake directory.
+The package currently supports `x86_64-linux` and `aarch64-linux`. For a
+per-user installation, see [Home Manager Integration](#-home-manager-integration).
 
 ---
 
@@ -246,7 +264,7 @@ For permanent installation via Home Manager:
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
-    timvim.url = "github:timlinux/timvim";
+    timvim.url = "github:timlinux/nix-vim";
   };
 
   outputs = { nixpkgs, home-manager, timvim, ... }: {
