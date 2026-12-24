@@ -48,6 +48,36 @@ nix run github:timlinux/nix-vim
 This downloads and launches the editor without changing anything on your
 system.
 
+## Install from your NixOS flake
+
+Add timvim as an input to your existing flake and add its default package to
+`environment.systemPackages`. For example:
+
+```nix
+# flake.nix
+{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.timvim.url = "github:timlinux/nix-vim";
+
+  outputs = { nixpkgs, timvim, ... }: {
+    nixosConfigurations.your-hostname = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux"; # or aarch64-linux
+      modules = [
+        ./configuration.nix
+        ({ pkgs, ... }: {
+          environment.systemPackages = [ timvim.packages.${pkgs.system}.default ];
+        })
+      ];
+    };
+  };
+}
+```
+
+Adapt the hostname and configuration path to your system, then run
+`sudo nixos-rebuild switch --flake .#your-hostname` from the flake directory.
+The package currently supports `x86_64-linux` and `aarch64-linux`. For a
+per-user installation, see [Home Manager](home-manager.md).
+
 ## Clone and run locally
 
 To hack on the configuration, clone the repository and run from the checkout:
