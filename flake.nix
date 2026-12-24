@@ -109,6 +109,8 @@
             postBuild = ''
               wrapProgram $out/bin/nvim \
                 --prefix PATH : ${pkgs.lib.makeBinPath runtimeDeps}
+              # Do not leave an inherited vim symlink pointing at the unwrapped editor.
+              ln -sf nvim $out/bin/vim
             '';
           };
 
@@ -354,15 +356,19 @@
                   mkdir -p "$XDG_CONFIG_HOME" "$XDG_CACHE_HOME" "$XDG_DATA_HOME" "$XDG_STATE_HOME"
                   cd "$HOME"
 
-                  export SMOKE_REPORT="$TMPDIR/smoke.txt"
-                  if ! ${wrappedNeovim}/bin/nvim --headless \
-                        -c 'luafile ${./lib/smoke.lua}' +qa; then
-                    echo "❌ Startup smoke test failed:"
+                  mkdir -p "$TMPDIR/profile/bin"
+                  ln -s ${wrappedNeovim}/bin/vim "$TMPDIR/profile/bin/vim"
+                  export SMOKE_RUNTIME_PATH=${pkgs.gh}/bin
+                  for editor in ${wrappedNeovim}/bin/nvim "$TMPDIR/profile/bin/vim"; do
+                    export SMOKE_REPORT="$TMPDIR/smoke.txt"
+                    echo "Testing $editor"
+                    if ! "$editor" --headless -c 'luafile ${./lib/smoke.lua}' +qa; then
+                      echo "❌ Startup smoke test failed:"
+                      cat "$SMOKE_REPORT" 2>/dev/null || true
+                      exit 1
+                    fi
                     cat "$SMOKE_REPORT" 2>/dev/null || true
-                    exit 1
-                  fi
-
-                  cat "$SMOKE_REPORT" 2>/dev/null || true
+                  done
                   echo "✅ Editor starts clean"
                   touch $out
                 '';
