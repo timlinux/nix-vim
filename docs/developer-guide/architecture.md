@@ -121,6 +121,7 @@ wrappedNeovim = pkgs.symlinkJoin {
   postBuild = ''
     wrapProgram $out/bin/nvim \
       --prefix PATH : ${pkgs.lib.makeBinPath runtimeDeps}
+    ln -sf nvim $out/bin/vim
   '';
 };
 ```

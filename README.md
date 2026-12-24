@@ -109,8 +109,8 @@ define shell aliases without Home Manager:
 Adapt the hostname and configuration path to your system, then run
 `sudo nixos-rebuild switch --flake .#your-hostname` from the flake directory.
 Start a new shell to use the aliases. They apply to interactive shells configured
-by NixOS; the installed executable is named `nvim`. The package supports
-`x86_64-linux` and `aarch64-linux`. For a per-user installation, see
+by NixOS; the package also provides `nvim` and `vim` executables. The package
+supports `x86_64-linux` and `aarch64-linux`. For a per-user installation, see
 [Home Manager Integration](#-home-manager-integration).
 
 #### Distribution-Specific Notes

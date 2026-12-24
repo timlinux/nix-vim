@@ -87,6 +87,19 @@ if vim.g.colors_name ~= "kartoza" then
   raised[#raised + 1] = "colorscheme not applied: g:colors_name = " .. tostring(vim.g.colors_name)
 end
 
+if vim.g.mapleader ~= " " then
+  raised[#raised + 1] = "leader key not configured: " .. tostring(vim.g.mapleader)
+end
+
+if not pcall(require, "telescope") then
+  raised[#raised + 1] = "telescope plugin is unavailable"
+end
+
+local runtime_path = vim.env.SMOKE_RUNTIME_PATH
+if runtime_path and not (":" .. vim.env.PATH .. ":"):find(":" .. runtime_path .. ":", 1, true) then
+  raised[#raised + 1] = "wrapped runtime dependencies are missing from PATH"
+end
+
 local normal = vim.api.nvim_get_hl(0, { name = "Normal" })
 if not (normal and normal.bg) then
   raised[#raised + 1] = "Normal highlight group has no background (screen would render bare)"
