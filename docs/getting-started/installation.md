@@ -50,8 +50,8 @@ system.
 
 ## Install from your NixOS flake
 
-Add timvim as an input to your existing flake and add its default package to
-`environment.systemPackages`. For example:
+Add timvim as an input to your system flake, install its default package, and
+define shell aliases without Home Manager:
 
 ```nix
 # flake.nix
@@ -64,9 +64,17 @@ Add timvim as an input to your existing flake and add its default package to
       system = "x86_64-linux"; # or aarch64-linux
       modules = [
         ./configuration.nix
-        ({ pkgs, ... }: {
-          environment.systemPackages = [ timvim.packages.${pkgs.system}.default ];
-        })
+        ({ pkgs, ... }:
+          let
+            timvimPackage = timvim.packages.${pkgs.system}.default;
+          in {
+            environment.systemPackages = [ timvimPackage ];
+            environment.shellAliases = {
+              v = "${timvimPackage}/bin/nvim";
+              vim = "${timvimPackage}/bin/nvim";
+              nvim = "${timvimPackage}/bin/nvim";
+            };
+          })
       ];
     };
   };
@@ -75,8 +83,10 @@ Add timvim as an input to your existing flake and add its default package to
 
 Adapt the hostname and configuration path to your system, then run
 `sudo nixos-rebuild switch --flake .#your-hostname` from the flake directory.
-The package currently supports `x86_64-linux` and `aarch64-linux`. For a
-per-user installation, see [Home Manager](home-manager.md).
+Start a new shell to use the aliases. They apply to interactive shells configured
+by NixOS; the installed executable is named `nvim`. The package supports
+`x86_64-linux` and `aarch64-linux`. For a per-user installation, see
+[Home Manager](home-manager.md).
 
 ## Clone and run locally
 
@@ -105,5 +115,5 @@ ripgrep, fd, fzf, git, language servers and Node.js — already on its `PATH`.
 
 ## Next steps
 
-For a permanent install, see [Home Manager](home-manager.md). To learn what you
+For a per-user install, see [Home Manager](home-manager.md). To learn what you
 will see on start-up, head to [First Launch](first-launch.md).

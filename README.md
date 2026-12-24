@@ -73,6 +73,46 @@ cd timvim
 nix run
 ```
 
+#### Install from your NixOS flake
+
+Add timvim as an input to your system flake, install its default package, and
+define shell aliases without Home Manager:
+
+```nix
+# flake.nix
+{
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  inputs.timvim.url = "github:timlinux/nix-vim";
+
+  outputs = { nixpkgs, timvim, ... }: {
+    nixosConfigurations.your-hostname = nixpkgs.lib.nixosSystem {
+      system = "x86_64-linux"; # or aarch64-linux
+      modules = [
+        ./configuration.nix
+        ({ pkgs, ... }:
+          let
+            timvimPackage = timvim.packages.${pkgs.system}.default;
+          in {
+            environment.systemPackages = [ timvimPackage ];
+            environment.shellAliases = {
+              v = "${timvimPackage}/bin/nvim";
+              vim = "${timvimPackage}/bin/nvim";
+              nvim = "${timvimPackage}/bin/nvim";
+            };
+          })
+      ];
+    };
+  };
+}
+```
+
+Adapt the hostname and configuration path to your system, then run
+`sudo nixos-rebuild switch --flake .#your-hostname` from the flake directory.
+Start a new shell to use the aliases. They apply to interactive shells configured
+by NixOS; the installed executable is named `nvim`. The package supports
+`x86_64-linux` and `aarch64-linux`. For a per-user installation, see
+[Home Manager Integration](#-home-manager-integration).
+
 #### Distribution-Specific Notes
 
 **Ubuntu/Debian:**
@@ -97,36 +137,6 @@ sudo restorecon -RF /nix
 sudo pacman -S nix
 sudo systemctl enable --now nix-daemon
 ```
-
-**NixOS:**
-
-To install timvim from your own NixOS flake, add it as an input and include its
-default package in `environment.systemPackages`. For example:
-
-```nix
-# flake.nix
-{
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
-  inputs.timvim.url = "github:timlinux/nix-vim";
-
-  outputs = { nixpkgs, timvim, ... }: {
-    nixosConfigurations.your-hostname = nixpkgs.lib.nixosSystem {
-      system = "x86_64-linux"; # or aarch64-linux
-      modules = [
-        ./configuration.nix
-        ({ pkgs, ... }: {
-          environment.systemPackages = [ timvim.packages.${pkgs.system}.default ];
-        })
-      ];
-    };
-  };
-}
-```
-
-Adapt the hostname and configuration path to your system, then run
-`sudo nixos-rebuild switch --flake .#your-hostname` from the flake directory.
-The package currently supports `x86_64-linux` and `aarch64-linux`. For a
-per-user installation, see [Home Manager Integration](#-home-manager-integration).
 
 ---
 
